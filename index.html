@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday 3D Surprise</title>
+  <style>
+    @font-face {
+      font-family: 'MoeHandwriting';
+      src: url('သူရိယ-Volt.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(255, 255, 255, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent: #f43f5e;
+      --accent-2: #fbbf24;
+      --font-moe: 'MoeHandwriting', 'Pyidaungsu', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: var(--text-main);
+      font-family: var(--font-moe);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    .crisp-text {
+      font-family: var(--font-moe) !important;
+      line-height: 1.72;
+      letter-spacing: 0.2px;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .dot.active {
+      background: var(--accent-2);
+      transform: scale(1.25);
+    }
+
+    .btn {
+      font-family: var(--font-moe) !important;
+      font-size: 20px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .pages-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      perspective: 1200px;
+    }
+
+    .page {
+      display: none;
+      opacity: 0;
+      transform: translateY(24px) rotateX(6deg);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .page.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) rotateX(0deg);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .title-lg {
+      font-size: 42px;
+      text-align: center;
+      color: var(--accent-2);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 26px;
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* ================= PAGE 1: 3D CUBE LOCK ================= */
+    .cube-stage {
+      width: 150px;
+      height: 150px;
+      margin: 22px auto 28px;
+      perspective: 800px;
+    }
+
+    .cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: spinCube 9s infinite linear;
+    }
+
+    .cube.unlocked {
+      animation: burstCube 0.9s forwards ease-out;
+    }
+
+    @keyframes spinCube {
+      0% { transform: rotateX(-20deg) rotateY(0deg); }
+      100% { transform: rotateX(-20deg) rotateY(360deg); }
+    }
+
+    @keyframes burstCube {
+      0% { transform: rotateX(-20deg) rotateY(360deg) scale(1); }
+      100% { transform: rotateX(45deg) rotateY(720deg) scale(1.45); opacity: 0.2; }
+    }
+
+    .cube-face {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 20px;
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.85), rgba(190, 18, 60, 0.85));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      backface-visibility: visible;
+    }
+
+    .front  { transform: translateZ(75px); }
+    .back   { transform: rotateY(180deg) translateZ(75px); }
+    .right  { transform: rotateY(90deg) translateZ(75px); }
+    .left   { transform: rotateY(-90deg) translateZ(75px); }
+    .top    { transform: rotateX(90deg) translateZ(75px); }
+    .bottom { transform: rotateX(-90deg) translateZ(75px); }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .date-input {
+      flex: 1;
+      font-family: var(--font-moe) !important;
+      font-size: 24px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(15, 23, 42, 0.8);
+      color: #ffffff;
+      outline: none;
+    }
+
+    .msg-feedback {
+      margin-top: 12px;
+      min-height: 32px;
+      text-align: center;
+      font-size: 22px;
+      color: #fda4af;
+    }
+
+    /* ================= PAGE 2: BIRTHDAY GIFT LOVE CARD ================= */
+    .love-card-box {
+      margin: 18px auto 22px;
+      padding: 28px 18px;
+      border-radius: 20px;
+      border: 2px solid rgba(251, 191, 36, 0.72);
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.22), rgba(251, 191, 36, 0.14));
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .love-card-box:active {
+      transform: scale(0.98);
+    }
+
+    .love-card-hint {
+      font-size: 22px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .love-secret-msg {
+      display: none;
+      font-size: 28px;
+      color: #fff1f2;
+      margin-top: 8px;
+      animation: popReveal 0.4s ease;
+    }
+
+    .love-card-box.opened .love-secret-msg {
+      display: block;
+    }
+
+    @keyframes popReveal {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ================= PAGE 3: 3D PHOTO CARD ================= */
+    .photo-3d-wrap {
+      perspective: 900px;
+      margin: 14px auto 18px;
+    }
+
+    .photo-3d-card {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.5);
+      background: #1e293b;
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .photo-3d-card img {
+      display: block;
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+    }
+
+    .photo-caption {
+      font-size: 23px;
+      text-align: center;
+      color: #ffffff;
+      margin: 14px 0 18px;
+    }
+
+    .pager-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      font-size: 22px;
+    }
+
+    /* ================= PAGE 4: MODERN 3D CUSTOM NAME CAKE ================= */
+    .cake-stage {
+      position: relative;
+      width: 260px;
+      height: 255px;
+      margin: 14px auto 22px;
+      perspective: 1000px;
+      transform-style: preserve-3d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .cake-3d-assembly {
+      position: relative;
+      width: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-style: preserve-3d;
+      transform: rotateX(14deg) rotateY(-6deg);
+      transition: transform 0.45s ease;
+    }
+
+    .cake-3d-assembly:hover {
+      transform: rotateX(10deg) rotateY(6deg) scale(1.02);
+    }
+
+    .cake-topper-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: -6px;
+      z-index: 6;
+      transform: translateZ(18px);
+    }
+
+    .macaron-ornament {
+      width: 24px;
+      height: 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fbcfe8 0%, #f472b6 48%, #fff1f2 52%, #ec4899 100%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .macaron-ornament.gold {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 48%, #fffbeb 52%, #d97706 100%);
+    }
+
+    .candle {
+      width: 14px;
+      height: 44px;
+      background: repeating-linear-gradient(
+        45deg,
+        #fffbeb,
+        #fffbeb 5px,
+        #fb7185 5px,
+        #fb7185 10px
+      );
+      border-radius: 6px 6px 3px 3px;
+      position: relative;
+      box-shadow:
+        inset -3px 0 6px rgba(0, 0, 0, 0.2),
+        0 6px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .flame {
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      width: 16px;
+      height: 24px;
+      margin-left: -8px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 65%, #ffffff 10%, #fef08a 40%, #f97316 82%);
+      box-shadow: 0 0 18px #facc15, 0 0 32px rgba(251, 146, 60, 0.75);
+      animation: flicker 0.32s infinite alternate;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .flame.off {
+      opacity: 0;
+      transform: scale(0.15);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(0.94) rotate(-3deg); }
+      100% { transform: scale(1.08) rotate(3deg); }
+    }
+
+    .cake-tier-top {
+      position: relative;
+      width: 152px;
+      height: 54px;
+      border-radius: 18px 18px 10px 10px;
+      background:
+        radial-gradient(circle at 22% 25%, rgba(255, 255, 255, 0.38), transparent 45%),
+        linear-gradient(135deg, #fda4af 0%, #fb7185 55%, #e11d48 100%);
+      box-shadow:
+        inset 0 -8px 14px rgba(159, 18, 57, 0.45),
+        inset 0 4px 8px rgba(255, 255, 255, 0.45),
+        0 8px 18px rgba(0, 0, 0, 0.38);
+      z-index: 4;
+      transform: translateZ(12px);
+    }
+
+    .cream-drip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      border-radius: 18px 18px 12px 12px;
+      background: linear-gradient(180deg, #fffdf9 0%, #ffe4e6 100%);
+      box-shadow: 0 3px 6px rgba(190, 18, 60, 0.18);
+    }
+
+    .cake-tier-bottom {
+      position: relative;
+      width: 214px;
+      height: 76px;
+      margin-top: -6px;
+      border-radius: 16px 16px 20px 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.28), transparent 42%),
+        linear-gradient(110deg, #fde68a 0%, #fbbf24 42%, #d97706 82%, #92400e 100%);
+      box-shadow:
+        inset 0 -10px 18px rgba(120, 53, 15, 0.45),
+        inset 0 4px 8px rgba(255, 251, 235, 0.5),
+        0 14px 26px rgba(0, 0, 0, 0.48);
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+    }
+
+    .cake-name-plaque {
+      background: linear-gradient(135deg, #fffdf7 0%, #fef3c7 100%);
+      color: #881337;
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 4px 14px;
+      font-size: 21px;
+      font-weight: bold;
+      white-space: nowrap;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transform: translateZ(10px);
+    }
+
+    .sprinkle {
+      position: absolute;
+      width: 7px;
+      height: 4px;
+      border-radius: 4px;
+      opacity: 0.9;
+    }
+
+    .s1 { top: 14px; left: 16px; background: #fff; transform: rotate(22deg); }
+    .s2 { top: 20px; right: 20px; background: #fef08a; transform: rotate(-28deg); }
+    .s3 { bottom: 14px; left: 22px; background: #fda4af; transform: rotate(15deg); }
+    .s4 { bottom: 16px; right: 18px; background: #bae6fd; transform: rotate(-20deg); }
+
+    .cake-board {
+      width: 244px;
+      height: 16px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, #cbd5e1 0%, #f8fafc 45%, #94a3b8 100%);
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+      z-index: 2;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 99;
+      animation: fall3d 2.8s linear forwards;
+    }
+
+    @keyframes fall3d {
+      0% {
+        transform: translateY(0) rotateX(0deg) rotateY(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotateX(540deg) rotateY(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ================= PAGE 5: 3D DEPTH WISH LETTER ================= */
+    .letter-3d-frame {
+      position: relative;
+      border-radius: 20px;
+      padding: 20px 18px;
+      background: linear-gradient(160deg, rgba(254, 243, 199, 0.14), rgba(244, 63, 94, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      margin-bottom: 20px;
+    }
+
+    .letter-content {
+      font-size: 24px;
+      color: #fffbeb;
+      white-space: pre-line;
+    }
+
+    /* ================= PAGE 6: 3D FINALE GIFT BOX ================= */
+    .gift-stage {
+      width: 150px;
+      height: 140px;
+      margin: 24px auto 26px;
+      position: relative;
+      perspective: 900px;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .gift-lid {
+      width: 164px;
+      height: 36px;
+      margin-left: -7px;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      border-radius: 10px;
+      position: relative;
+      z-index: 4;
+      transform-origin: bottom center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .gift-stage.open .gift-lid {
+      transform: rotateX(-115deg) translateY(-10px);
+    }
+
+    .gift-box-body {
+      width: 150px;
+      height: 104px;
+      background: linear-gradient(180deg, #f43f5e, #be123c);
+      border-radius: 0 0 16px 16px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .gift-box-body::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 24px;
+      height: 100%;
+      margin-left: -12px;
+      background: rgba(251, 191, 36, 0.9);
+    }
+
+    .finale-wish {
+      display: none;
+      text-align: center;
+      margin-top: 12px;
+      margin-bottom: 20px;
+    }
+
+    .finale-wish.show {
+      display: block;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="step-dots" id="stepDots">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <button type="button" class="btn btn-ghost crisp-text" id="musicBtn" onclick="toggleMusic()">
+      🎵 သီချင်း
+    </button>
+  </header>
+
+  <main class="pages-container">
+
+    <!-- PAGE 1: 3D SECRET BIRTHDAY GATE -->
+    <section class="page active" id="page1">
+      <div class="card">
+        <h1 class="title-lg crisp-text">✨ Happy Birthday ✨</h1>
+        <p class="subtitle crisp-text">မွေးနေ့ရှင်အတွက် 3D Surprise မျက်နှာ ၆ ခု</p>
+
+        <div class="cube-stage">
+          <div class="cube" id="cube3d">
+            <div class="cube-face front">🎂</div>
+            <div class="cube-face back">🎁</div>
+            <div class="cube-face right">🎈</div>
+            <div class="cube-face left">✨</div>
+            <div class="cube-face top">💖</div>
+            <div class="cube-face bottom">🎉</div>
+          </div>
+        </div>
+
+        <p class="subtitle crisp-text" style="margin-bottom: 8px;">
+          "မွေးနေ့ရှင်၏ရက်စွဲကိုထည့်ပါ"
+        </p>
+        <div class="input-row">
+          <input type="text" id="unlockInput" class="date-input" placeholder="ရက်စွဲထည့်ပါ" />
+          <button type="button" class="btn crisp-text" onclick="checkUnlock()">ဖွင့်မယ် ➔</button>
+        </div>
+        <div class="msg-feedback crisp-text" id="unlockMsg"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: BIRTHDAY GIFT LOVE CARD -->
+    <section class="page" id="page2">
+      <div class="card">
+        <h2 class="title-lg crisp-text">💝 မွေးနေ့လက်ဆောင် 💝</h2>
+        <p class="subtitle crisp-text">အောက်က ကတ်လေးကို နှိပ်ပြီး ဖွင့်ကြည့်ပါနော်</p>
+
+        <div class="love-card-box" id="loveCardBox" onclick="revealLoveCard()">
+          <p class="love-card-hint crisp-text" id="loveCardHint">အရမ်းချစ်တယ်နော်🎁</p>
+          <p class="love-secret-msg crisp-text" id="loveSecretMsg">အရမ်းချစ်တယ်နော်ဖေဖေ 💖🥰</p>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost crisp-text" onclick="goToPage(1)">← နောက်သို့</button>
+          <button type="button" class="btn crisp-text" onclick="goToPage(3)">ပုံလေးများဆီသို့ ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: 3D FLOATING PHOTO GALLERY -->
+    <section class="page" id="page3">
+      <div class="card">
+        <h2 class="title-lg crisp-text">📸 3D အမှတ်တရ ပုံလေးများ</h2>
+        <p class="subtitle crisp-text">ပုံကတ်လေးကို လက်နဲ့နှိပ်ပြီး 3D စောင်းကြည့်ပါ</p>
+
+        <div class="photo-3d-wrap">
+          <div class="photo-3d-card" id="photoCard3d" onclick="tiltPhotoCard()">
+            <img id="galleryImg" src="photo1.jpg" alt="Memory Photo" />
+          </div>
+        </div>
+
+        <p class="photo-caption crisp-text" id="galleryCaption">
+          အမှတ်တရ ပုံလေး (၁) — အမြဲပျော်ရွှင်နေပါစေနော်။
+        </p>
+
+        <div class="pager-controls">
+          <button type="button" class="btn btn-ghost crisp-text" onclick="changePhoto(-1)">◀ ရှေ့ပုံ</button>
+          <span class="crisp-text" id="photoCounter">1 / 3</span>
+          <button type="button" class="btn btn-ghost crisp-text" onclick="changePhoto(1)">နောက်ပုံ ▶</button>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost crisp-text" onclick="goToPage(2)">← နောက်သို့</button>
+          <button type="button" class="btn crisp-text" onclick="goToPage(4)">ကိတ်မုန့်ဆီသို့ ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: MODERN 3D CUSTOM NAME CAKE & CANDLE -->
+    <section class="page" id="page4">
+      <div class="card">
+        <h2 class="title-lg crisp-text">🎂 3D မွေးနေ့ကိတ်</h2>
+        <p class="subtitle crisp-text">မျက်လုံးမှိတ်ပြီး ဆုတောင်းပြီး ဖယောင်းတိုင် ငြှိမ်းလိုက်ပါ</p>
+
+        <div class="cake-stage">
+          <div class="cake-3d-assembly">
+            <div class="cake-topper-row">
+              <div class="macaron-ornament"></div>
+              <div class="candle">
+                <div class="flame" id="candleFlame"></div>
+              </div>
+              <div class="macaron-ornament gold"></div>
+            </div>
+            <div class="cake-tier-top">
+              <div class="cream-drip"></div>
+            </div>
+            <div class="cake-tier-bottom">
+              <span class="sprinkle s1"></span>
+              <span class="sprinkle s2"></span>
+              <span class="sprinkle s3"></span>
+              <span class="sprinkle s4"></span>
+              <div class="cake-name-plaque crisp-text" id="cakeRecipientName">မွေးရှေ့ရှင်အမည်</div>
+            </div>
+            <div class="cake-board"></div>
+          </div>
+        </div>
+
+        <p class="photo-caption crisp-text" id="cakeStatus">
+          ဖယောင်းတိုင်လေး လင်းနေတုန်း ဆုတောင်းလိုက်ပါဦး...
+        </p>
+
+        <div style="text-align: center; margin-bottom: 14px;">
+          <button type="button" class="btn crisp-text" id="blowBtn" onclick="blowCandle()">
+            🕯️ ဖယောင်းတိုင် မီးငြှိမ်းမယ်
+          </button>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost crisp-text" onclick="goToPage(3)">← နောက်သို့</button>
+          <button type="button" class="btn crisp-text" onclick="goToPage(5)">ဆုတောင်းစာဆီသို့ ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: 3D DEPTH WISH LETTER -->
+    <section class="page" id="page5">
+      <div class="card">
+        <h2 class="title-lg crisp-text">💌 ရင်ထဲက မွေးနေ့ဆုတောင်း</h2>
+        <p class="subtitle crisp-text">စာမျက်နှာကို အောက်ဘက်သို့ ဆွဲပြီး အဆုံးထိ ဖတ်နိုင်ပါတယ်</p>
+
+        <div class="letter-3d-frame">
+          <div class="letter-content crisp-text">မွေးနေ့ရှင်ရေ...
+
+ဒီနေ့ကျရောက်တဲ့ မွေးနေ့ရက်မြတ်မှစပြီး
+ကျန်းမာရေး ကောင်းမွန်ပါစေ၊
+စိတ်ချမ်းသာ ကိုယ်ကျန်းမာနဲ့
+လိုအင်ဆန္ဒတွေလည်း တစ်လုံးပြီးတစ်လုံး ပြည့်ဝပါစေလို့
+စိတ်ရင်းနဲ့ ဆုတောင်းပေးလိုက်ပါတယ်ဗျာ။
+
+ရှေ့ဆက်ရမယ့် နေ့ရက်တိုင်းမှာ
+အပြုံးလှလှလေးတွေနဲ့ ဖြတ်သန်းနိုင်ပြီး
+ဘဝရဲ့ အခိုက်အတန့်တိုင်းက
+အမှတ်တရကောင်းလေးတွေ ဖြစ်ပါစေ။
+
+မွေးနေ့မှာ အထူးပျော်ရွှင်ပါစေနော်... ✨🎂🎉</div>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost crisp-text" onclick="goToPage(4)">← နောက်သို့</button>
+          <button type="button" class="btn crisp-text" onclick="goToPage(6)">လက်ဆောင်ဘူးဆီသို့ ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: 3D FINALE GIFT BOX -->
+    <section class="page" id="page6">
+      <div class="card">
+        <h2 class="title-lg crisp-text">🎁 3D Surprise Gift Box</h2>
+        <p class="subtitle crisp-text">လက်ဆောင်ဘူးအဖုံးကို နှိပ်ပြီး ဖွင့်ကြည့်လိုက်ပါ</p>
+
+        <div class="gift-stage" id="giftBox3d" onclick="openGiftBox()">
+          <div class="gift-lid"></div>
+          <div class="gift-box-body"></div>
+        </div>
+
+        <div class="finale-wish" id="finaleWish">
+          <h3 class="title-lg crisp-text">🎉 Happy Birthday! 🎉</h3>
+          <p class="photo-caption crisp-text">
+            အမြဲတမ်း ပျော်ရွှင်အောင်မြင်နေပါစေလို့ ထပ်မံဆုတောင်းပေးလိုက်ပါတယ်ဗျာ!
+          </p>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost crisp-text" onclick="goToPage(5)">← နောက်သို့</button>
+          <button type="button" class="btn crisp-text" onclick="goToPage(1)">↻ အစသို့ ပြန်သွားမယ်</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ကိုယ့် Folder ထဲက သီချင်းဖိုင်နာမည်အတိုင်း ပြောင်းထားပါ (ဥပမာ song.mp4 သို့မဟုတ် birthday.mp3) -->
+  <audio id="bgMusic" src="song.mp4" loop preload="auto"></audio>
+
+  <script>
+    const photos = [
+      {
+        src: "photo1.png",
+        caption: "အမှတ်တရ ပုံလေး (၁) — အမြဲပျော်ရွှင်နေပါစေနော်။"
+      },
+      {
+        src: "photo2.png",
+        caption: "အမှတ်တရ ပုံလေး (၂) — ဒီအပြုံးလေးကို အမြဲသတိရနေမှာပါ။"
+      },
+      
+      {
+        src: "photo3.png",
+        caption: "အမှတ်တရ ပုံလေး (၃) — မွေးနေ့မှာ အကောင်းဆုံး အချိန်တွေ ရရှိပါစေ။"
+      },
+      {
+      src: "photo4.png",
+        caption: "အမှတ်တရ ပုံလေး (၄) — မွေးနေ့ကစ၍ရှေ့ဆက်ဘဝကိုအပြုံးနဲ့ပဲရှေ့ဆက်ပါစေ။"
+      },
+    ];
+
+    let currentPage = 1;
+    let currentPhotoIdx = 0;
+    let photoTilted = false;
+    const bgMusic = document.getElementById("bgMusic");
+
+    function goToPage(pageNum) {
+      currentPage = pageNum;
+      document.querySelectorAll(".page").forEach((el, idx) => {
+        el.classList.toggle("active", idx + 1 === pageNum);
+      });
+      document.querySelectorAll("#stepDots .dot").forEach((dot, idx) => {
+        dot.classList.toggle("active", idx + 1 === pageNum);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function checkUnlock() {
+      const val = document.getElementById("unlockInput").value.trim();
+      const msg = document.getElementById("unlockMsg");
+      const cube = document.getElementById("cube3d");
+
+      if (val.length > 0) {
+        msg.style.color = "#86efac";
+        msg.textContent = `"${val}" ရက်စွဲနဲ့ ပွင့်သွားပါပြီ! 3D Surprise ထဲ သွားမယ်...`;
+        cube.classList.add("unlocked");
+        spawnConfetti(25);
+        setTimeout(() => {
+          cube.classList.remove("unlocked");
+          msg.textContent = "";
+          document.getElementById("unlockInput").value = "";
+          goToPage(2);
+        }, 850);
+      } else {
+        msg.style.color = "#fda4af";
+        msg.textContent = "ရက်စွဲတစ်ခုခု အရင်ရိုက်ထည့်ပေးပါဗျာ။";
+      }
+    }
+
+    function revealLoveCard() {
+      const box = document.getElementById("loveCardBox");
+      const hint = document.getElementById("loveCardHint");
+      box.classList.add("opened");
+      hint.textContent = "✨ လက်ဆောင်စာလေး ပွင့်သွားပါပြီ ✨";
+      spawnConfetti(20);
+    }
+
+    function changePhoto(delta) {
+      currentPhotoIdx = (currentPhotoIdx + delta + photos.length) % photos.length;
+      const item = photos[currentPhotoIdx];
+      document.getElementById("galleryImg").src = item.src;
+      document.getElementById("galleryCaption").textContent = item.caption;
+      document.getElementById("photoCounter").textContent = `${currentPhotoIdx + 1} / ${photos.length}`;
+      photoTilted = false;
+      document.getElementById("photoCard3d").style.transform = "rotateY(0deg) rotateX(0deg)";
+    }
+
+    function tiltPhotoCard() {
+      photoTilted = !photoTilted;
+      const card = document.getElementById("photoCard3d");
+      card.style.transform = photoTilted
+        ? "rotateY(14deg) rotateX(6deg) scale(1.02)"
+        : "rotateY(0deg) rotateX(0deg) scale(1)";
+    }
+
+    function blowCandle() {
+      const flame = document.getElementById("candleFlame");
+      const status = document.getElementById("cakeStatus");
+      flame.classList.add("off");
+      status.textContent = "ဆုတောင်းပြည့်ပါစေဗျာ! ဖယောင်းတိုင် ငြှိမ်းသွားပါပြီ 🎉";
+      spawnConfetti(45);
+    }
+
+    function openGiftBox() {
+      const box = document.getElementById("giftBox3d");
+      const wish = document.getElementById("finaleWish");
+      box.classList.add("open");
+      wish.classList.add("show");
+      spawnConfetti(50);
+    }
+
+    function spawnConfetti(count) {
+      const colors = ["#f43f5e", "#fbbf24", "#34d399", "#60a5fa", "#c084fc"];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = (2 + Math.random() * 1.6) + "s";
+        piece.style.animationDelay = (Math.random() * 0.35) + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3800);
+      }
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById("musicBtn");
+      if (!bgMusic) return;
+
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          btn.textContent = "⏸️ ရပ်မယ်";
+        }).catch(() => {
+          btn.textContent = "🎵 သီချင်း";
+        });
+      } else {
+        bgMusic.pause();
+        btn.textContent = "🎵 သီချင်း";
+      }
+    }
+  </script>
+</body>
+</html>
